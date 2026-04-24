@@ -1,0 +1,130 @@
+## ============================================================
+## LANGKAH 4 — pubspec.yaml
+## File konfigurasi utama Flutter:
+## - Nama & versi app
+## - Semua dependensi package
+## - Deklarasi assets (gambar, model, animasi)
+## ============================================================
+
+name: wall_damage_classifier
+description: >
+  Aplikasi klasifikasi kerusakan dinding bangunan berbasis CNN
+  menggunakan model ResNet-50 dan EfficientNet-B0.
+
+## Jangan publish ke pub.dev (ini project pribadi)
+publish_to: 'none'
+
+## Versi app: format major.minor.patch+buildNumber
+## Contoh: 1.0.0+1 → versi 1.0.0, build ke-1
+version: 1.0.0+1
+
+## Versi Dart & Flutter SDK yang dibutuhkan
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+
+## ============================================================
+## DEPENDENSI UTAMA
+## ============================================================
+dependencies:
+  flutter:
+    sdk: flutter
+
+  ## ----------------------------------------------------------
+  ## KAMERA & PEMILIH GAMBAR
+  ## ----------------------------------------------------------
+  image_picker: ^1.1.2
+  ## Fungsi: Ambil foto dari kamera atau pilih dari galeri
+  ## Mendukung: Android, iOS
+  ## Docs: https://pub.dev/packages/image_picker
+
+  ## ----------------------------------------------------------
+  ## INFERENSI MODEL TFLITE
+  ## ----------------------------------------------------------
+  tflite_flutter: ^0.10.4
+  ## Fungsi: Load dan jalankan model .tflite di perangkat
+  ## Mendukung: CPU, GPU Delegate, NNAPI
+  ## Docs: https://pub.dev/packages/tflite_flutter
+
+  ## ----------------------------------------------------------
+  ## PEMROSESAN GAMBAR (PRE-PROCESSING - FASE 4)
+  ## ----------------------------------------------------------
+  image: ^4.2.0
+  ## Fungsi: Resize gambar, manipulasi piksel, normalisasi
+  ## Digunakan di: image_preprocessor.dart
+  ## Docs: https://pub.dev/packages/image
+
+  ## ----------------------------------------------------------
+  ## PENYIMPANAN LOKAL
+  ## ----------------------------------------------------------
+  shared_preferences: ^2.3.2
+  ## Fungsi: Simpan preferensi pengguna (model yang dipilih, dll)
+  ## Docs: https://pub.dev/packages/shared_preferences
+
+  path_provider: ^2.1.4
+  ## Fungsi: Dapatkan path folder penyimpanan di perangkat
+  ## (Documents, Cache, Temp folder)
+  ## Docs: https://pub.dev/packages/path_provider
+
+  path: ^1.9.0
+  ## Fungsi: Manipulasi string path file
+  ## Contoh: path.join(dir, 'foto.jpg')
+
+  ## ----------------------------------------------------------
+  ## UI / TAMPILAN
+  ## ----------------------------------------------------------
+  cupertino_icons: ^1.0.8
+  ## Fungsi: Icon gaya iOS (opsional, sudah include by default)
+
+  percent_indicator: ^4.2.3
+  ## Fungsi: Bar progress untuk menampilkan confidence score
+  ## Digunakan di: result_screen.dart, confidence_bar.dart
+  ## Docs: https://pub.dev/packages/percent_indicator
+
+  lottie: ^3.1.2
+  ## Fungsi: Tampilkan animasi JSON Lottie (loading indicator keren)
+  ## Docs: https://pub.dev/packages/lottie
+
+## ============================================================
+## DEPENDENSI PENGEMBANGAN (tidak masuk ke APK release)
+## ============================================================
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+  ## Fungsi: Aturan linting kode Dart agar konsisten
+
+## ============================================================
+## KONFIGURASI FLUTTER
+## ============================================================
+flutter:
+  uses-material-design: true
+  ## Wajib: Aktifkan Material Design icons & widgets
+
+  ## ----------------------------------------------------------
+  ## DEKLARASI ASSETS
+  ## PENTING: Semua file di folder assets/ HARUS didaftarkan
+  ## di sini, atau Flutter tidak bisa mengaksesnya
+  ## ----------------------------------------------------------
+  assets:
+    ## Folder model TFLite (daftarkan seluruh folder dengan /)
+    - assets/models/
+
+    ## Folder gambar statis
+    - assets/images/
+
+    ## Folder animasi Lottie
+    - assets/animations/
+
+  ## ----------------------------------------------------------
+  ## FONT KUSTOM (Opsional)
+  ## Download Nunito dari: https://fonts.google.com/specimen/Nunito
+  ## Simpan file .ttf ke: assets/fonts/
+  ## ----------------------------------------------------------
+  # fonts:
+  #   - family: Nunito
+  #     fonts:
+  #       - asset: assets/fonts/Nunito-Regular.ttf
+  #       - asset: assets/fonts/Nunito-SemiBold.ttf
+  #         weight: 600
+  #       - asset: assets/fonts/Nunito-Bold.ttf
+  #         weight: 700
