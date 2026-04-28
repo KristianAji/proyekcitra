@@ -1,213 +1,148 @@
 // lib/main.dart
-// ============================================================
-// LANGKAH 5 — ENTRY POINT & TEMA APLIKASI
-//
-// Ini adalah file pertama yang dieksekusi Flutter.
-// Tugas: setup tema, orientasi, lalu render HomeScreen.
-// ============================================================
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'screens/home_screen.dart';
+import 'screens/scan_screen.dart';
+import 'screens/history_screen.dart';
+import 'screens/about_screen.dart';
+import 'utils/app_theme.dart';
 import 'utils/app_colors.dart';
-import 'utils/app_constants.dart';
 
-// ----------------------------------------------------------
-// FUNGSI MAIN — Entry point program Dart/Flutter
-// ----------------------------------------------------------
 void main() {
-  // Pastikan Flutter engine sudah siap sebelum melakukan
-  // setup (orientasi, preferensi, dll)
   WidgetsFlutterBinding.ensureInitialized();
-
-  // Paksa orientasi portrait saja
-  // (lebih nyaman untuk memotret dinding)
   SystemChrome.setPreferredOrientations([
     DeviceOrientation.portraitUp,
     DeviceOrientation.portraitDown,
   ]);
-
-  // Atur warna status bar agar transparan (efek edge-to-edge)
-  SystemChrome.setSystemUIOverlayStyle(
-    const SystemUiOverlayStyle(
-      statusBarColor: Colors.transparent,
-      statusBarIconBrightness: Brightness.dark,
-    ),
-  );
-
-  // Jalankan aplikasi Flutter
+  SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
+    statusBarColor: Colors.transparent,
+    statusBarIconBrightness: Brightness.dark,
+  ));
   runApp(const WallScanApp());
 }
 
-// ----------------------------------------------------------
-// ROOT WIDGET APLIKASI
-// StatelessWidget karena tidak punya state sendiri
-// ----------------------------------------------------------
 class WallScanApp extends StatelessWidget {
   const WallScanApp({super.key});
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      // ── Info Aplikasi ──────────────────────────────────────
-      title: AppConstants.appName,
-      debugShowCheckedModeBanner: false, // Hilangkan banner "DEBUG"
+      title: 'WallScan',
+      debugShowCheckedModeBanner: false,
+      theme: AppTheme.light,
+      darkTheme: AppTheme.dark,
+      themeMode: ThemeMode.system,
+      home: const MainShell(),
+    );
+  }
+}
 
-      // ── Tema ──────────────────────────────────────────────
-      theme: _buildLightTheme(),       // Tema terang
-      darkTheme: _buildDarkTheme(),    // Tema gelap
-      themeMode: ThemeMode.system,     // Ikuti pengaturan sistem
+// ══════════════════════════════════════════════════════════════
+// MainShell — Bottom Navigation (4 menu utama)
+// ══════════════════════════════════════════════════════════════
+class MainShell extends StatefulWidget {
+  final int initialIndex;
+  const MainShell({super.key, this.initialIndex = 0});
 
-      // ── Halaman Awal ───────────────────────────────────────
-      home: const HomeScreen(),
+  @override
+  State<MainShell> createState() => _MainShellState();
+}
+
+class _MainShellState extends State<MainShell> {
+  late int _currentIndex;
+
+  @override
+  void initState() {
+    super.initState();
+    _currentIndex = widget.initialIndex;
+  }
+
+  // Halaman-halaman utama
+  static const List<Widget> _pages = [
+    HomeScreen(),
+    ScanScreen(),
+    HistoryScreen(),
+    AboutScreen(),
+  ];
+
+  // Konfigurasi item navigasi
+  static const List<_NavItem> _navItems = [
+    _NavItem(icon: Icons.home_rounded,         activeIcon: Icons.home_rounded,         label: 'Beranda'),
+    _NavItem(icon: Icons.document_scanner_outlined, activeIcon: Icons.document_scanner_rounded, label: 'Scan'),
+    _NavItem(icon: Icons.history_rounded,      activeIcon: Icons.history_rounded,      label: 'Riwayat'),
+    _NavItem(icon: Icons.info_outline_rounded, activeIcon: Icons.info_rounded,         label: 'Tentang'),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      // IndexedStack: semua halaman tetap di memori (state tersimpan)
+      body: IndexedStack(
+        index: _currentIndex,
+        children: _pages,
+      ),
+      bottomNavigationBar: _buildBottomNav(),
     );
   }
 
-  // ----------------------------------------------------------
-  // TEMA TERANG (LIGHT MODE)
-  // ----------------------------------------------------------
-  ThemeData _buildLightTheme() {
-    // ColorScheme.fromSeed: Flutter otomatis generate palet
-    // warna yang harmonis dari satu seed color
-    final colorScheme = ColorScheme.fromSeed(
-      seedColor: AppColors.primary,
-      brightness: Brightness.light,
-    );
-
-    return ThemeData(
-      colorScheme: colorScheme,
-      useMaterial3: true, // Gunakan Material Design 3 (terbaru)
-
-      // ── Scaffold ────────────────────────────────────────────
-      scaffoldBackgroundColor: AppColors.background,
-
-      // ── AppBar ──────────────────────────────────────────────
-      appBarTheme: const AppBarTheme(
-        backgroundColor: Colors.transparent, // AppBar transparan
-        foregroundColor: AppColors.textPrimary,
-        elevation: 0,
-        scrolledUnderElevation: 0,           // Tidak berubah saat scroll
-        systemOverlayStyle: SystemUiOverlayStyle(
-          statusBarColor: Colors.transparent,
-          statusBarIconBrightness: Brightness.dark,
-        ),
-        titleTextStyle: TextStyle(
-          color: AppColors.textPrimary,
-          fontSize: 20,
-          fontWeight: FontWeight.w700,
-        ),
+  Widget _buildBottomNav() {
+    return Container(
+      decoration: const BoxDecoration(
+        color: AppColors.bgCard,
+        border: Border(top: BorderSide(color: AppColors.border)),
       ),
-
-      // ── Card ─────────────────────────────────────────────────
-      cardTheme: CardThemeData(
-        elevation: 0,
-        color: AppColors.surface,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-          side: const BorderSide(color: AppColors.border, width: 1),
-        ),
-      ),
-
-      // ── Tombol Utama (FilledButton) ──────────────────────────
-      filledButtonTheme: FilledButtonThemeData(
-        style: FilledButton.styleFrom(
-          backgroundColor: AppColors.primary,
-          foregroundColor: Colors.white,
-          minimumSize: const Size(double.infinity, 52), // Full width, tinggi 52
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
-          ),
-          textStyle: const TextStyle(
-            fontSize: 15,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-      ),
-
-      // ── Tombol Outline (OutlinedButton) ──────────────────────
-      outlinedButtonTheme: OutlinedButtonThemeData(
-        style: OutlinedButton.styleFrom(
-          foregroundColor: AppColors.primary,
-          minimumSize: const Size(double.infinity, 52),
-          side: const BorderSide(color: AppColors.primary, width: 1.5),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
-          ),
-          textStyle: const TextStyle(
-            fontSize: 15,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-      ),
-
-      // ── Input Teks ───────────────────────────────────────────
-      inputDecorationTheme: InputDecorationTheme(
-        filled: true,
-        fillColor: AppColors.surface,
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: AppColors.border),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: AppColors.border),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: AppColors.primary, width: 2),
-        ),
-      ),
-
-      // ── Divider ──────────────────────────────────────────────
-      dividerTheme: const DividerThemeData(
-        color: AppColors.divider,
-        thickness: 1,
-        space: 1,
-      ),
-
-      // ── SnackBar ─────────────────────────────────────────────
-      snackBarTheme: SnackBarThemeData(
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      ),
-    );
-  }
-
-  // ----------------------------------------------------------
-  // TEMA GELAP (DARK MODE)
-  // ----------------------------------------------------------
-  ThemeData _buildDarkTheme() {
-    final colorScheme = ColorScheme.fromSeed(
-      seedColor: AppColors.primary,
-      brightness: Brightness.dark,
-    );
-
-    return ThemeData(
-      colorScheme: colorScheme,
-      useMaterial3: true,
-      appBarTheme: const AppBarTheme(
-        backgroundColor: Colors.transparent,
-        foregroundColor: Colors.white,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        titleTextStyle: TextStyle(
-          color: Colors.white,
-          fontSize: 20,
-          fontWeight: FontWeight.w700,
-        ),
-      ),
-      filledButtonTheme: FilledButtonThemeData(
-        style: FilledButton.styleFrom(
-          minimumSize: const Size(double.infinity, 52),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
-          ),
-          textStyle: const TextStyle(
-            fontSize: 15,
-            fontWeight: FontWeight.w600,
+      child: SafeArea(
+        top: false,
+        child: SizedBox(
+          height: 64,
+          child: Row(
+            children: List.generate(_navItems.length, (i) {
+              final item   = _navItems[i];
+              final active = i == _currentIndex;
+              return Expanded(
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () => setState(() => _currentIndex = i),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      AnimatedContainer(
+                        duration: const Duration(milliseconds: 200),
+                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: active ? AppColors.primaryLight : Colors.transparent,
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: Icon(
+                          active ? item.activeIcon : item.icon,
+                          size: 22,
+                          color: active ? AppColors.primary : AppColors.textSecondary,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        item.label,
+                        style: TextStyle(
+                          fontSize: 10,
+                          fontWeight: active ? FontWeight.w700 : FontWeight.w400,
+                          color: active ? AppColors.primary : AppColors.textSecondary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            }),
           ),
         ),
       ),
     );
   }
+}
+
+class _NavItem {
+  final IconData icon;
+  final IconData activeIcon;
+  final String   label;
+  const _NavItem({required this.icon, required this.activeIcon, required this.label});
 }
